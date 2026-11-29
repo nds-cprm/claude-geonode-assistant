@@ -1,0 +1,12 @@
+# Artefatos gerados por ./build.sh
+dist/
+*.zip
+
+# Python / editores / SO
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+*.swp
+.DS_Store
