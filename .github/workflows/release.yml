@@ -1,0 +1,95 @@
+# Gera o pacote do plugin com ./build.sh.
+# - Em pull requests e em execuções manuais: gera o zip e o guarda como
+#   artefato da execução (aba Actions), para conferência.
+# - Em tags v<versão> (ex.: v0.3.0): confere que a tag bate com a versão do
+#   plugin.json e publica o zip numa release do GitHub.
+name: Build e release do plugin
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lê nome e versão do plugin.json
+        id: manifest
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          m = json.load(open("geonode-assistant/.claude-plugin/plugin.json"))
+          for key in ("name", "version", "description"):
+              assert m.get(key), f"plugin.json sem '{key}'"
+          print(f"name={m['name']}")
+          print(f"version={m['version']}")
+          EOF
+
+      - name: Confere se a tag corresponde à versão
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.manifest.outputs.version }}
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::A tag $TAG não corresponde à versão $VERSION do plugin.json (esperado v$VERSION)."
+            exit 1
+          fi
+
+      - name: Confere o frontmatter das skills e dos agentes
+        run: |
+          status=0
+          for f in geonode-assistant/skills/*/SKILL.md geonode-assistant/agents/*.md; do
+            [ -f "$f" ] || continue
+            head -1 "$f" | grep -qx -- '---' || { echo "::error file=$f::sem frontmatter"; status=1; continue; }
+            for key in name description; do
+              sed -n '2,/^---$/p' "$f" | grep -q "^$key:" || { echo "::error file=$f::frontmatter sem '$key'"; status=1; }
+            done
+          done
+          exit $status
+
+      - name: Gera o pacote
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.manifest.outputs.name }}-${{ steps.manifest.outputs.version }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publica a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/*.zip \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "geonode-assistant $VERSION" \
+              --generate-notes \
+              --verify-tag
+          fi
