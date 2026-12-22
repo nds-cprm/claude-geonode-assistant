@@ -12,6 +12,7 @@ A Claude plugin that helps people who run, customize and contribute to [GeoNode]
 | `geonode-mapstore-client` | Frontend customization: localConfig overrides, MapStore plugins and extensions, building the client |
 | `geonode-architecture` | Exploring GeoNode core, geonode-mapstore-client and their documentation to map architecture, capabilities and extension points; read-only code inventory and docs index scripts, docs-vs-code gap report, Mermaid diagrams |
 | `geonode-rest-api` | Using the REST API v2 (3.x notes included): auth, filters and pagination, uploads, permissions, async executions; dependency-free client script that only writes with `--yes` |
+| `geonode-stress-test` | Load and stress tests with Locust (REST API v2, GeoServer WMS/WMTS/WFS, web pages, concurrent uploads through Celery): smoke/load/stress/spike/soak profiles, breaking-point detection, container sampling (local Docker/Podman, or OpenShift/Kubernetes pods via `oc`: restarts, OOMKills, CPU/memory vs limits, warning events), pass/fail thresholds and bottleneck interpretation. Refuses non-local targets unless confirmed |
 | `geonode-debug-contrib` | Troubleshooting (django, celery, GeoServer, OAuth2) and preparing issues/PRs for upstream |
 
 ## Subagents

@@ -1,10 +1,10 @@
 {
   "name": "geonode-assistant",
-  "version": "0.1.0",
-  "description": "Helps configure, customize, debug and contribute to GeoNode 3.2+, 4.x and 5.x: advanced workflow and permissions, REST API, geonode-project, geonode-mapstore-client, troubleshooting and upstream pull requests.",
+  "version": "0.3.0",
+  "description": "Helps configure, customize, debug and contribute to GeoNode 3.2+, 4.x and 5.x: advanced workflow and permissions, REST API, geonode-project, geonode-mapstore-client, troubleshooting, load and stress testing, and upstream pull requests.",
   "author": {
     "name": "Carlos Eduardo Mota"
   },
   "license": "GPL-3.0-or-later",
-  "keywords": ["architecture", "geonode", "gis", "sdi", "django", "mapstore", "geoserver", "osgeo"]
+  "keywords": ["architecture", "geonode", "gis", "sdi", "django", "mapstore", "geoserver", "osgeo", "locust", "load-testing", "openshift"]
 }
