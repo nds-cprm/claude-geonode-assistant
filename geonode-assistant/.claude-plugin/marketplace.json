@@ -1,0 +1,12 @@
+{
+  "name": "nds-cprm-geonode",
+  "description": "Plugin geonode-assistant para Claude",
+  "owner": { "name": "Carlos Eduardo Mota" },
+  "plugins": [
+    {
+      "name": "geonode-assistant",
+      "source": "./geonode-assistant",
+      "description": "Skills e subagentes para GeoNode"
+    }
+  ]
+}
